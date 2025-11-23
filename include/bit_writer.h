@@ -1,4 +1,6 @@
-#pragma once
+#ifndef BIT_WRITER_H
+#define BIT_WRITER_H
+
 #include <vector>
 #include <cstdint>
 
@@ -13,3 +15,5 @@ public:
     void WriteBits(uint16_t value, int count);
     const std::vector<uint8_t>& GetData();
 };
+
+#endif

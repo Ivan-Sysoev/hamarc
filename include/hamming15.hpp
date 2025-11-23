@@ -1,4 +1,6 @@
-#pragma once
+#ifndef HAMMING15_H
+#define HAMMING15_H
+
 #include <cstdint>
 
 class Hamming15 {
@@ -38,3 +40,5 @@ public:
     uint16_t Recover15(uint16_t code15, bool& corrected, bool& fatal_error);
     uint16_t Extract11(uint16_t code15);
 };
+
+#endif

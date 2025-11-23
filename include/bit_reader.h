@@ -1,4 +1,6 @@
-#pragma once
+#ifndef BIT_READER_H
+#define BIT_READER_H
+
 #include <vector>
 #include <cstdint>
 
@@ -15,3 +17,5 @@ public:
     bool ReadBit(bool& bit);
     bool ReadBits(uint16_t& value, int count);
 };
+
+#endif

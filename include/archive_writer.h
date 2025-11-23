@@ -1,4 +1,6 @@
-#pragma once
+#ifndef ARCHIVE_WRITER_H
+#define ARCHIVE_WRITER_H
+
 #include <string>
 #include <vector>
 
@@ -10,3 +12,5 @@ public:
     void WriteArchive(const std::string &archive_name,
                       const std::vector<std::string> &file_paths);
 };
+
+#endif
