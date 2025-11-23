@@ -3,6 +3,9 @@
 
 #include <string>
 #include <vector>
+#include <fstream>
+#include "bit_writer.h"
+#include "hamming15.hpp"
 
 class ArchiveWriter {
 public:

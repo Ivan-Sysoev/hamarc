@@ -1,4 +1,6 @@
-#pragma once
+#ifndef ARCHIVE_MANAGER_H
+#define ARCHIVE_MANAGER_H
+
 #include <string>
 #include <vector>
 #include <cstdint>
@@ -17,3 +19,5 @@ public:
                                     const std::string& archive2,
                                     const std::string& output_name);
 };
+
+#endif
