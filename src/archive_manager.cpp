@@ -84,8 +84,10 @@ static void IncreaseFileCount(std::fstream& archive, int count) {
 
 void ArchiveManager::AppendFile(const std::string& archive_path,
                                const std::string& file_path) {
-    std::fstream archive(archive_path, std::ios::in | std::ios::out | std::ios::binary | std::ios::app);
-
+    std::fstream archive(archive_path, std::ios::in
+                                     | std::ios::out
+                                     | std::ios::binary
+                                     | std::ios::app);
     ArchiveWriter writer;
     Hamming15 coder;
     
@@ -163,13 +165,13 @@ void ArchiveManager::DeleteFile(const std::string& archive_name,
     std::cout << "File deleted from archive: " << file_name << std::endl;
 }
 
-// ============================================================================
-// ConcatenateArchives — объединить два архива
-// ============================================================================
 void ArchiveManager::ConcatenateArchives(const std::string& archive1_name,
                                          const std::string& archive2_name,
                                          const std::string& output_name) {
-    std::fstream archive1(archive1_name, std::ios::in | std::ios::out | std::ios::app | std::ios::binary);
+    std::fstream archive1(archive1_name, std::ios::in
+                                       | std::ios::out
+                                       | std::ios::app
+                                       | std::ios::binary);
     std::fstream archive2(archive2_name, std::ios::in | std::ios::binary);
 
     std::streamoff offset = 4 + sizeof(uint32_t);
