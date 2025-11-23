@@ -46,6 +46,33 @@ void ArchiveWriter::EncodeFile(std::ifstream& file, BitWriter& writer, Hamming15
     }
 };
 
+void ArchiveWriter::WriteFile(std::ofstream& out, const std::string& file_path, Hamming15& coder) {
+    uint64_t original_size = GetFileSize(file_path);
+
+    uint16_t name_length = file_path.size();
+    out.write(reinterpret_cast<const char*>(&name_length), sizeof(name_length));
+
+    out.write(file_path.c_str(), name_length);
+
+    out.write(reinterpret_cast<const char*>(&original_size), sizeof(original_size));
+
+    std::ifstream file(file_path, std::ios::binary);
+    if (!file.is_open()) {
+        throw std::runtime_error("Cannot open file: " + file_path);
+    }
+
+    BitWriter writer;
+    EncodeFile(file, writer, coder);
+    file.close();
+
+    const std::vector<uint8_t>& encoded_data = writer.GetData();
+    uint64_t encoded_size = encoded_data.size();
+
+    out.write(reinterpret_cast<const char*>(&encoded_size), sizeof(encoded_size));
+
+    out.write(reinterpret_cast<const char*>(encoded_data.data()), encoded_size);
+}
+
 void ArchiveWriter::WriteArchive(const std::string& archive_name,
                                  const std::vector<std::string>& file_paths) {
     Hamming15 coder;
@@ -61,36 +88,7 @@ void ArchiveWriter::WriteArchive(const std::string& archive_name,
     out.write(reinterpret_cast<const char*>(&file_count), sizeof(file_count));
 
     for (const std::string& file_path : file_paths) {
-        uint64_t original_size = GetFileSize(file_path);
-
-        // Длина названия
-        uint16_t name_length = file_path.size();
-        out.write(reinterpret_cast<const char*>(&name_length), sizeof(name_length));
-
-        // Название файла
-        out.write(file_path.c_str(), name_length);
-
-        // Размер исходных данных
-        out.write(reinterpret_cast<const char*>(&original_size), sizeof(original_size));
-
-        // Сам файл
-        std::ifstream file(file_path, std::ios::binary);
-        if (!file.is_open()) {
-            throw std::runtime_error("Cannot open file: " + file_path);
-        }
-
-        BitWriter writer;
-        EncodeFile(file, writer, coder);
-        file.close();
-
-        const std::vector<uint8_t>& encoded_data = writer.GetData();
-        uint64_t encoded_size = encoded_data.size();
-
-        // Размер закодированных данных
-        out.write(reinterpret_cast<const char*>(&encoded_size), sizeof(encoded_size));
-
-        // Сами закодированные данные
-        out.write(reinterpret_cast<const char*>(encoded_data.data()), encoded_size);
+        WriteFile(out, file_path, coder);
     }
 
     out.close();

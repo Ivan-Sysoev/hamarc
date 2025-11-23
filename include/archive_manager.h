@@ -4,8 +4,6 @@
 #include <cstdint>
 
 class ArchiveManager {
-private:
-    std::string filename;
 public:
     static std::vector<std::string> ListFiles(const std::string& archive_name);
     
