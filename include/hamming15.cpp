@@ -5,7 +5,7 @@ private:
     const int kHammingActiveBits[11] = {3,5,6,7,9,10,11,12,13,14,15};
 
     bool GetBit(uint16_t value, int pos) {
-        return (value >> pos)&  1u;
+        return (value >> pos) & 1u;
     }
 
     void SetBit(uint16_t& value, int pos) {

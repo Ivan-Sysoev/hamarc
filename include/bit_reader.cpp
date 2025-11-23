@@ -14,7 +14,7 @@ public:
     bool ReadBit(bool& bit) {
         if (byte_pos >= data.size()) return false;
 
-        bit = (data[byte_pos] >> bit_pos) & 1;
+        bit = (data[byte_pos] >> bit_pos) & 1u;
 
         bit_pos--;
         if (bit_pos < 0) {

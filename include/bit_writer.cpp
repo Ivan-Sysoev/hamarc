@@ -21,7 +21,7 @@ public:
 
     void WriteBits(uint16_t value, int count) {
         for (int i = count - 1; i >= 0; i--) {
-            bool bit = (value >> i) & 1;
+            bool bit = (value >> i) & 1u;
             WriteBit(bit);
         }
     }
