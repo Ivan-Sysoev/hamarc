@@ -13,8 +13,8 @@ private:
     uint64_t encoded_size = 0;
     std::vector<uint8_t> data;
 public:
-    void DecodeFile(BitReader& reader, Hamming15& hamming, std::ofstream& out,
-                    uint64_t encoded_size, uint64_t original_size);
+    void DecodeAndWriteFile(BitReader& reader, Hamming15& hamming,
+                            std::ofstream& out, uint64_t encoded_size);
     bool ReadFile(std::ifstream& file);
     void Extract(const std::string& archive_name);
 };

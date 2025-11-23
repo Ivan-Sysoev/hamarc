@@ -6,8 +6,8 @@
 #include <iostream>
 #include <stdexcept>
 
-void ArchiveReader::DecodeFile(BitReader& reader, Hamming15& hamming, std::ofstream& out,
-                               uint64_t encoded_size, uint64_t original_size) {
+void ArchiveReader::DecodeAndWriteFile(BitReader& reader, Hamming15& hamming,
+                                       std::ofstream& out, uint64_t encoded_size) {
     uint64_t bits_total = encoded_size * 8;
     uint64_t bits_processed = 0;
 
@@ -92,7 +92,7 @@ void ArchiveReader::Extract(const std::string& archive_name) {
     }
 
     for (uint32_t i = 0; i < file_count; i++) {
-        if (ReadFile(in) != 0) {
+        if (!ReadFile(in)) {
             throw std::runtime_error("Cannot read data from archive");
         }
 
@@ -102,8 +102,7 @@ void ArchiveReader::Extract(const std::string& archive_name) {
             throw std::runtime_error("Cannot create output file: " + filename);
         }
 
-        // Декодируем файл (исправляем ошибки, восстанавливаем данные)
-        DecodeFile(reader, hamming, out, encoded_size, original_size);
+        DecodeAndWriteFile(reader, hamming, out, encoded_size);
         out.close();
     }
 
