@@ -1,6 +1,7 @@
 #include "archive_reader.h"
 #include "bit_reader.h"
 #include "hamming15.hpp"
+
 #include <fstream>
 #include <vector>
 #include <iostream>

@@ -1,6 +1,7 @@
 #include "archive_writer.h"
 #include "bit_writer.h"
 #include "hamming15.hpp"
+
 #include <fstream>
 #include <iostream>
 #include <stdexcept>
