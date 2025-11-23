@@ -46,7 +46,7 @@ void ArchiveWriter::EncodeFile(std::ifstream& file, BitWriter& writer, Hamming15
     }
 };
 
-void ArchiveWriter::WriteFile(std::ofstream& out, const std::string& file_path, Hamming15& coder) {
+void ArchiveWriter::WriteFile(std::fstream& out, const std::string& file_path, Hamming15& coder) {
     uint64_t original_size = GetFileSize(file_path);
 
     uint16_t name_length = file_path.size();
@@ -77,7 +77,7 @@ void ArchiveWriter::WriteArchive(const std::string& archive_name,
                                  const std::vector<std::string>& file_paths) {
     Hamming15 coder;
 
-    std::ofstream out(archive_name, std::ios::binary);
+    std::fstream out(archive_name, std::ios::out | std::ios::binary);
     if (!out.is_open()) throw std::runtime_error("Cannot create archive: " + archive_name);
 
     // Магическая сигнатура
