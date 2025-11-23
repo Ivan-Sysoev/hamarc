@@ -14,6 +14,6 @@ public:
                           const std::string& file_name);
 
     static void ConcatenateArchives(const std::string& archive1,
-                                   const std::string& archive2,
-                                   const std::string& output);
+                                    const std::string& archive2,
+                                    const std::string& output_name);
 };

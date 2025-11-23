@@ -10,6 +10,7 @@
 #include <iostream>
 #include <stdexcept>
 #include <cstring>
+#include <filesystem>
 
 static bool FileInfo(std::ifstream& in, std::vector<std::string>& filenames) {
     uint16_t name_length;
@@ -60,12 +61,22 @@ std::vector<std::string> ArchiveManager::ListFiles(const std::string& archive_na
     return filenames;
 }
 
-static void IncreaseFileCount(std::fstream& archive, uint32_t count) {
+static uint32_t GetFileCount(std::fstream& archive) {
     uint32_t file_count;
-    
+
     archive.seekg(4, std::ios::beg);
     archive.read(reinterpret_cast<char*>(&file_count), sizeof(file_count));
-    file_count += count;
+
+    return file_count;
+}
+
+static void IncreaseFileCount(std::fstream& archive, int count) {
+    uint32_t file_count = GetFileCount(archive);
+    
+    if (file_count + count < 0) {
+        throw std::runtime_error("Too many files to extract");
+    }
+    file_count = static_cast<uint32_t>(file_count + count);
     
     archive.seekp(4, std::ios::beg);
     archive.write(reinterpret_cast<const char*>(&file_count), sizeof(file_count));
@@ -155,38 +166,19 @@ void ArchiveManager::DeleteFile(const std::string& archive_name,
 // ============================================================================
 // ConcatenateArchives — объединить два архива
 // ============================================================================
-void ArchiveManager::ConcatenateArchives(const std::string& archive1,
-                                        const std::string& archive2,
-                                        const std::string& output)
-{
-    std::vector<std::string> combined_files;
+void ArchiveManager::ConcatenateArchives(const std::string& archive1_name,
+                                         const std::string& archive2_name,
+                                         const std::string& output_name) {
+    std::fstream archive1(archive1_name, std::ios::in | std::ios::out | std::ios::app | std::ios::binary);
+    std::fstream archive2(archive2_name, std::ios::in | std::ios::binary);
 
-    // Читаем файлы из первого архива
-    auto files1 = ListFiles(archive1);
-    for (const auto& filename : files1) {
-        combined_files.push_back(filename);
-    }
+    std::streamoff offset = 4 + sizeof(uint32_t);
+    archive2.seekg(offset, std::ios::beg);
 
-    // Читаем файлы из второго архива
-    auto files2 = ListFiles(archive2);
-    for (const auto& filename : files2) {
-        // Проверяем дублирование
-        bool duplicate = false;
-        for (const auto& existing : combined_files) {
-            if (existing == filename) {
-                duplicate = true;
-                break;
-            }
-        }
-        if (!duplicate) {
-            combined_files.push_back(filename);
-        }
-    }
+    archive1 << archive2.rdbuf();
+    
+    uint32_t file_count2 = GetFileCount(archive2);
+    IncreaseFileCount(archive1, file_count2);
 
-    // Создаём объединённый архив
-    ArchiveWriter writer;
-    writer.WriteArchive(output, combined_files);
-
-    std::cout << "Archives concatenated: " << archive1 << " + " << archive2 
-              << " -> " << output << std::endl;
+    std::filesystem::rename(archive1_name, output_name);
 }
