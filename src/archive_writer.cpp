@@ -9,6 +9,8 @@
 #include <filesystem>
 #include <system_error>
 
+const int kBufferSize = 1024;
+
 static uint64_t GetFileSize(const std::string& file_path) {
     std::error_code err;
     auto size = std::filesystem::file_size(file_path, err);
@@ -20,27 +22,32 @@ static uint64_t GetFileSize(const std::string& file_path) {
 }
 
 void ArchiveWriter::EncodeFile(std::ifstream& file, BitWriter& writer, Hamming15& coder) {
-    uint32_t bit_buffer = 0;
+    std::vector<char> buffer(kBufferSize);
+
+    uint32_t bit_buffer = 0;    
     int bit_count = 0;
 
-    char byte;
-    while (file.read(&byte, 1)) {
-        bit_buffer = (bit_buffer << 8) | static_cast<uint8_t>(byte);
-        bit_count += 8;
+    while (file.read(buffer.data(), kBufferSize) || file.gcount() > 0) {
+        int bytes_read = file.gcount();
+        
+        for (int i = 0; i < bytes_read; i++) {
+            bit_buffer = (bit_buffer << 8) | static_cast<uint8_t>(buffer[i]);
+            bit_count += 8;
 
-        while (bit_count >= 11) {
-            // Берём старшие 11 бит из буфера
-            uint16_t block11 = (bit_buffer >> (bit_count - 11)) & 0x7FFu;
-            bit_count -= 11;
+            while (bit_count >= 11) {
+                uint16_t block11 = (bit_buffer >> (bit_count - 11)) & 0x7FFu;
+                bit_count -= 11;
 
-            uint16_t block15 = coder.Encode11(block11);
-            writer.WriteBits(block15, 15);
+                uint16_t block15 = coder.Encode11(block11);
+                
+                writer.WriteBits(block15, 15);
+            }
         }
     }
 
     if (bit_count > 0) {
         uint16_t block11 = (bit_buffer << (11 - bit_count)) & 0x7FFu;
-
+        
         uint16_t block15 = coder.Encode11(block11);
         writer.WriteBits(block15, 15);
     }
