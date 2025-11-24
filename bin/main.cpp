@@ -24,28 +24,6 @@ struct Args {
     char positional_arg[128];
 };
 
-int main(int argc, char** argv) {
-    nargparse::ArgumentParser parser = nargparse::CreateParser("HamArc", kMaxPathLength);
-
-    Flags flags;
-    Args args;
-    SetUpParser(parser, flags, args);
-};
-// named args
-// -d, --delete
-// -x, --extract
-
-// -a, --append
-
-
-// flags
-// -c, --create
-// -l, --list
-
-// -x, --extract
-
-// -A, --concatenate
-
 void CallFunctions(nargparse::ArgumentParser& parser, Flags& flags, Args& args) {
     ArchiveManager manager;
     ArchiveWriter writer;
@@ -95,9 +73,22 @@ void SetUpParser(nargparse::ArgumentParser& parser, Flags& flags, Args& args) {
     nargparse::AddArgument(parser, &args.positional_arg, "Files / Archives paths", nargparse::kNargsOneOrMore);
 }
 
+int main(int argc, char** argv) {
+    nargparse::ArgumentParser parser = nargparse::CreateParser("HamArc", kMaxPathLength);
 
-static std::string ParseArchive(nargparse::ArgumentParser& parser) {
-    char archive_name[128];
-    nargparse::AddArgument(parser, "-f", "--file", &archive_name, "Archive filename", nargparse::kNargsRequired);
-    return std::string(archive_name);
-}
+    Flags flags;
+    Args args;
+    SetUpParser(parser, flags, args);
+    
+    nargparse::Parse(parser, argc, const_cast<const char**>(argv));
+
+    try {
+        CallFunctions(parser, flags, args);
+    }
+    catch(const std::exception& err) {
+        std::cerr << err.what() << '\n';
+        return 1;
+    }
+
+    return 0;
+};
