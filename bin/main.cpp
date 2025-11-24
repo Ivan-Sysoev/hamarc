@@ -2,14 +2,14 @@
 #include <vector>
 #include <string>
 
-#include "include/archive_manager.h"
-#include "include/archive_writer.h"
-#include "include/bit_writer.h"
-#include "include/archive_reader.h"
-#include "include/bit_reader.h"
-#include "include/hamming15.hpp"
+#include "archive_manager.h"
+#include "archive_writer.h"
+#include "bit_writer.h"
+#include "archive_reader.h"
+#include "bit_reader.h"
+#include "hamming15.hpp"
 
-#include <lib/argparser.h>
+#include "argparser.h"
 
 const size_t kMaxPathLength = 1024;
 
