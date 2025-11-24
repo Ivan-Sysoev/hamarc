@@ -47,7 +47,7 @@ uint16_t Hamming15::Extract11(uint16_t code15) {
     uint16_t result = 0;
     for (int i = 0; i < 11; i++) {
         bool bit = GetBit(code15, kHammingActiveBits[i] - 1);
-        AppendBit(code15, bit);
+        AppendBit(result, bit);
     }
     return result;
 }

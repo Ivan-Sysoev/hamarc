@@ -7,7 +7,7 @@ bool ArgParser::IsFlagWithoutArgs(const std::string& flag) {
         if (kFlagsWithoutArgs[i] == flag) {
             if (i <= 1) {
                 bool_flags.list = true;
-            } else {
+            } else if (i <= 3) {
                 bool_flags.create = true;
             }
             return true;

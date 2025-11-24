@@ -5,7 +5,7 @@
 #include <string>
 
 static const std::vector<std::string> kFlagsWithoutArgs = {"-l", "--list", "-c", "--create"};
-static const std::vector<std::string> kFlagsWithOneArg = {"f", "file", "d", "delete", "a", "append"};
+static const std::vector<std::string> kFlagsWithOneArg = {"f", "file", "d", "delete", "a", "append", "x", "extract"};
 
 class ArgParser {
 private:

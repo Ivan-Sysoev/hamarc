@@ -11,16 +11,12 @@ const int kBufferSize = 1024;
 
 void ArchiveReader::DecodeAndWriteFile(std::ifstream& in, Hamming15& hamming,
                                        std::ofstream& out, uint64_t encoded_size) {
-    std::vector<uint8_t> in_buffer(kBufferSize);
-
-    std::vector<uint8_t> out_buffer;
-    out_buffer.reserve(kBufferSize);
+    std::vector<uint8_t> all_encoded_data;
+    all_encoded_data.reserve(encoded_size);
     
+    std::vector<uint8_t> in_buffer(kBufferSize);
     uint64_t bytes_read = 0;
     
-    uint32_t bit_buffer = 0;
-    int bit_count = 0;
-
     while (bytes_read < encoded_size) {
         int read_size = std::min(static_cast<int>(encoded_size - bytes_read), kBufferSize);
         in.read(reinterpret_cast<char*>(in_buffer.data()), read_size);
@@ -29,36 +25,41 @@ void ArchiveReader::DecodeAndWriteFile(std::ifstream& in, Hamming15& hamming,
         if (actual_read <= 0) break;
         
         bytes_read += actual_read;
-
-        BitReader reader(in_buffer.data(), actual_read);
-        uint16_t block15;
+        all_encoded_data.insert(all_encoded_data.end(), in_buffer.begin(), in_buffer.begin() + actual_read);
+    }
+    
+    std::vector<uint8_t> out_buffer;
+    out_buffer.reserve(kBufferSize);
+    
+    uint64_t bytes_written = 0;
+    uint32_t bit_buffer = 0;
+    int bit_count = 0;
+    
+    BitReader reader(all_encoded_data.data(), all_encoded_data.size());
+    uint16_t block15;
+    
+    while (reader.ReadBits(block15, 15)) {
+        bool corrected = false;
+        bool fatal_error = false;
         
-        while (reader.ReadBits(block15, 15)) {
-            bool corrected = false;
-            bool fatal_error = false;
+        uint16_t fixed15 = hamming.Recover15(block15, corrected, fatal_error);
+
+        if (fatal_error) {
+            throw std::runtime_error("Fatal Hamming error");
+        }
+
+        uint16_t block11 = hamming.Extract11(fixed15);
+        
+        bit_buffer = (bit_buffer << 11) | block11;
+        bit_count += 11;
+
+        while (bit_count >= 8) {
+            uint8_t byte = (bit_buffer >> (bit_count - 8)) & 0xFFu;
+            bit_count -= 8;
             
-            uint16_t fixed15 = hamming.Recover15(block15, corrected, fatal_error);
-
-            if (fatal_error) {
-                throw std::runtime_error("Fatal Hamming error");
-            }
-
-            if (corrected) {
-                std::cout << "Corrected 1-bit error" << std::endl;
-            }
-
-            uint16_t block11 = hamming.Extract11(fixed15);
-            
-            bit_buffer = (bit_buffer << 11) | block11;
-            
-            bit_count += 11;
-
-            while (bit_count >= 8) {
-                uint8_t byte = (bit_buffer >> (bit_count - 8)) & 0xFFu;
-                
-                bit_count -= 8;
-                
+            if (bytes_written < original_size) {
                 out_buffer.push_back(byte);
+                bytes_written++;
                 
                 if (out_buffer.size() >= kBufferSize) {
                     out.write(reinterpret_cast<const char*>(out_buffer.data()), out_buffer.size());
@@ -119,7 +120,7 @@ void ArchiveReader::Extract(const std::string& archive_name) {
     }
 
     for (uint32_t i = 0; i < file_count; i++) {
-        if (!ReadFile(in)) {
+        if (ReadFile(in)) {
             throw std::runtime_error("Cannot read data from archive");
         }
 
@@ -133,5 +134,4 @@ void ArchiveReader::Extract(const std::string& archive_name) {
     }
 
     in.close();
-    std::cout << "Archive extracted successfully!" << std::endl;
 }

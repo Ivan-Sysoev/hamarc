@@ -56,10 +56,12 @@ void ArchiveWriter::EncodeFile(std::ifstream& file, BitWriter& writer, Hamming15
 void ArchiveWriter::WriteFile(std::fstream& out, const std::string& file_path, Hamming15& coder) {
     uint64_t original_size = GetFileSize(file_path);
 
-    uint16_t name_length = file_path.size();
+    std::string filename = std::filesystem::path(file_path).filename().string();
+    
+    uint16_t name_length = filename.size();
     out.write(reinterpret_cast<const char*>(&name_length), sizeof(name_length));
 
-    out.write(file_path.c_str(), name_length);
+    out.write(filename.c_str(), name_length);
 
     out.write(reinterpret_cast<const char*>(&original_size), sizeof(original_size));
 
@@ -84,9 +86,8 @@ void ArchiveWriter::WriteArchive(const std::string& archive_name,
                                  const std::vector<std::string>& file_paths) {
     Hamming15 coder;
 
-    std::string archive_path = archive_name + ".haf";
-    std::fstream out(archive_path, std::ios::out | std::ios::binary);
-    if (!out.is_open()) throw std::runtime_error("Cannot create archive: " + archive_path);
+    std::fstream out(archive_name, std::ios::out | std::ios::binary);
+    if (!out.is_open()) throw std::runtime_error("Cannot create archive: " + archive_name);
 
     // Магическая сигнатура
     out.write("HAF1", 4);
