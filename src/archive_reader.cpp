@@ -110,7 +110,7 @@ void ArchiveReader::Extract(const std::string& archive_name) {
     char magic[4];
     in.read(magic, 4);
 
-    if (in.gcount() != 4 || std::strcmp(magic, "HAF1") != 0) {
+    if (in.gcount() != 4 || std::memcmp(magic, "HAF1", 4) != 0) {
         throw std::runtime_error("Invalid archive format");
     }
 
