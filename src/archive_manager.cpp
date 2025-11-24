@@ -11,6 +11,8 @@
 #include <stdexcept>
 #include <cstring>
 #include <filesystem>
+#include <set>
+#include <algorithm>
 
 static bool FileInfo(std::ifstream& in, std::vector<std::string>& filenames) {
     uint16_t name_length;
@@ -96,72 +98,97 @@ void ArchiveManager::AppendFile(const std::string& archive_path,
     archive.close();
 }
 
-// ============================================================================
-// DeleteFile — удалить файл из архива
-// ============================================================================
-void ArchiveManager::DeleteFile(const std::string& archive_name,
-                               const std::string& file_name) {
-    // Читаем список файлов в архиве
-    std::vector<std::string> files = ListFiles(archive_name);
-    std::vector<std::string> remaining_files;
-
-    // Найдём и пропустим файл для удаления
-    bool found = false;
+static std::vector<std::string> SplitArchiveByDeleting(
+    const std::string& archive_name,
+    const std::vector<std::string>& files_to_delete) {
+    
+    std::set<std::string> delete_set(files_to_delete.begin(), files_to_delete.end());
+    
+    std::vector<std::string> temp_archives;
+    std::vector<std::string> current_group;
+    
     std::ifstream in(archive_name, std::ios::binary);
     char magic[4];
     in.read(magic, 4);
     
     uint32_t file_count;
     in.read(reinterpret_cast<char*>(&file_count), sizeof(file_count));
-
-    std::vector<std::string> temp_paths;
-    std::vector<std::vector<uint8_t>> temp_data;
-
+    
     for (uint32_t i = 0; i < file_count; i++) {
         uint16_t name_length;
         in.read(reinterpret_cast<char*>(&name_length), sizeof(name_length));
         
         std::string filename(name_length, '\0');
         in.read(filename.data(), name_length);
-
+        
         uint64_t original_size;
         in.read(reinterpret_cast<char*>(&original_size), sizeof(original_size));
-
+        
         uint64_t encoded_size;
         in.read(reinterpret_cast<char*>(&encoded_size), sizeof(encoded_size));
-
-        std::vector<uint8_t> data(encoded_size);
-        in.read(reinterpret_cast<char*>(data.data()), encoded_size);
-
-        // Если это не удаляемый файл, сохраняем его
-        if (filename != file_name) {
-            temp_paths.push_back(filename);
-            temp_data.push_back(data);
-            remaining_files.push_back(filename);
-        } else {
-            found = true;
+        
+        in.seekg(encoded_size, std::ios::cur);
+        
+        // Если файл НЕ в списке удаления - добавляем в текущую группу
+        if (delete_set.find(filename) == delete_set.end()) {
+            current_group.push_back(filename);
         }
     }
     in.close();
+    
+    // Если группа не пуста - создаём из неё архив
+    if (!current_group.empty()) {
+        std::string temp_archive = archive_name + ".tmp";
 
-    if (!found) {
-        throw std::runtime_error("File not found in archive: " + file_name);
+        ArchiveWriter writer;
+        writer.WriteArchive(archive_name, current_group);
+        temp_archives.push_back(temp_archive);
     }
+    
+    return temp_archives;
+}
 
-    // Если осталось 0 файлов, создаём пустой архив
-    if (remaining_files.empty()) {
+void ArchiveManager::DeleteFile(const std::string& archive_name,
+                               const std::vector<std::string>& files_to_delete) {
+    std::vector<std::string> archive_files = ListFiles(archive_name);
+    for (const auto& file : files_to_delete) {
+        if (std::find(archive_files.begin(), archive_files.end(), file) == archive_files.end()) {
+            throw std::runtime_error("File not found in archive: " + file);
+        }
+    }
+    
+    int remaining_count = archive_files.size() - files_to_delete.size();
+
+    if (remaining_count == 0) {
         std::ofstream out(archive_name, std::ios::binary);
+
         out.write("HAF1", 4);
+        
         uint32_t zero_count = 0;
         out.write(reinterpret_cast<const char*>(&zero_count), sizeof(zero_count));
-        out.close();
-    } else {
-        // Создаём новый архив без удалённого файла
-        ArchiveWriter writer;
-        writer.WriteArchive(archive_name, remaining_files);
-    }
 
-    std::cout << "File deleted from archive: " << file_name << std::endl;
+        out.close();
+        return;
+    }
+    
+    std::vector<std::string> remaining_files;
+    std::set<std::string> delete_set(files_to_delete.begin(), files_to_delete.end());
+    
+    for (const auto& file : archive_files) {
+        if (delete_set.find(file) == delete_set.end()) {
+            remaining_files.push_back(file);
+        }
+    }
+    
+    ArchiveWriter writer;
+    writer.WriteArchive(archive_name, remaining_files);
+    
+    std::cout << "Deleted " << files_to_delete.size() << " file(s) from archive" << std::endl;
+}
+
+void ArchiveManager::DeleteFile(const std::string& archive_name,
+                               const std::string& file_name) {
+    DeleteFile(archive_name, std::vector<std::string>{file_name});
 }
 
 void ArchiveManager::ConcatenateArchives(const std::string& archive1_name,

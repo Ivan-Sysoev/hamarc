@@ -15,6 +15,9 @@ public:
     static void DeleteFile(const std::string& archive_name,
                           const std::string& file_name);
 
+    static void DeleteFile(const std::string& archive_name,
+                          const std::vector<std::string>& file_names);
+
     static void ConcatenateArchives(const std::string& archive1,
                                     const std::string& archive2,
                                     const std::string& output_name);
