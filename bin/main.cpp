@@ -35,14 +35,18 @@ void CallFunctions(nargparse::ArgumentParser& parser, Flags& flags, Args& args) 
     if (flags.create_archive) {
         if (std::strlen(args.positional_arg) != 0) {
             int files_count = nargparse::GetRepeatedCount(parser, "Files / Archives paths");
-            std::vector<std::string> file_paths(files_count);
-
+            std::vector<std::string> file_paths;
+            const char* temp_arg = nullptr;
+            
             for (int i = 0; i < files_count; i++) {
-                nargparse::GetRepeated(parser, "Files / Archives paths", i, args.positional_arg);
-                file_paths.push_back(args.positional_arg);
+                nargparse::GetRepeated(parser, "Files / Archives paths", i, &temp_arg);
+                if (temp_arg != nullptr) {
+                    file_paths.push_back(temp_arg);
+                }
             }
-
-            writer.WriteArchive(args.archive_name, file_paths);
+                
+            for (std::string str : file_paths) std::cout << "filename: " << str << '\n';
+            // writer.WriteArchive(args.archive_name, file_paths);
         } else {
             throw std::runtime_error("Provide file paths to create archive");
         }
@@ -55,10 +59,14 @@ void CallFunctions(nargparse::ArgumentParser& parser, Flags& flags, Args& args) 
 
     if (std::strlen(args.delete_file) != 0) {
         int delete_files_count = nargparse::GetRepeatedCount(parser, "--delete");
+        const char* temp_delete = nullptr;
 
         for (int i = 0; i < delete_files_count; i++) {
-            nargparse::GetRepeated(parser, "--delete", i, args.delete_file);
-            manager.DeleteFile(args.archive_name, args.delete_file);
+            nargparse::GetRepeated(parser, "--delete", i, &temp_delete);
+            if (temp_delete != nullptr) {
+                std::cout << "Delete file: " << temp_delete << '\n';
+                manager.DeleteFile(args.archive_name, temp_delete);
+            }
         }
     }
 }
