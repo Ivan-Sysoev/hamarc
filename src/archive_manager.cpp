@@ -21,18 +21,15 @@ static bool FileInfo(std::ifstream& in, std::vector<std::string>& filenames) {
     in.read(filename.data(), name_length);
     if (in.gcount() != name_length) return false;
     
-    uint64_t original_size;
-    in.read(reinterpret_cast<char*>(&original_size), sizeof(original_size));
-    if (in.gcount() != sizeof(original_size)) return false;
+    // Пропускаем original_size
+    in.seekg(sizeof(uint64_t), std::ios::cur);
     
     uint64_t encoded_size;
     in.read(reinterpret_cast<char*>(&encoded_size), sizeof(encoded_size));
     if (in.gcount() != sizeof(encoded_size)) return false;
 
     // Пропускаем данные самого файла
-    std::vector<char> buffer(encoded_size);
-    in.read(buffer.data(), encoded_size);
-    if (in.gcount() != static_cast<int>(encoded_size)) return false;
+    in.seekg(encoded_size, std::ios::cur);
     
     filenames.push_back(filename);
     return true;
