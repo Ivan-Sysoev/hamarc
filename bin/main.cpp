@@ -57,12 +57,16 @@ int main(int argc, char** argv) {
         for (std::string filename : filenames) std::cout << filename << '\n';
     }
 
-    // for (ArgParser::Flag a : parser.flags) {
-    //     std::cout << "Flag <" << a.name << ">:\n";
-    //     for (std::string b : a.free_args) {
-    //         std::cout << b << '\n';
-    //     }
-    // }
+    for (ArgParser::Flag flag : parser.flags) {
+        // std::cout << "Flag <" << a.name << ">:\n";
+        if (flag.name == "-a" || flag.name == "--append") {
+            if (flag.free_args.empty()) {
+                throw std::runtime_error("Provide file path for append");
+            }
+            
+            manager.AppendFile(archive_name, flag.free_args[0]);
+        }
+    }
 
     // std::cout << "File paths: \n";
     // for (std::string file : parser.file_paths) {

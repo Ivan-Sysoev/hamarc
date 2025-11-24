@@ -4,7 +4,8 @@
 #include <vector>
 #include <string>
 
-static const std::vector<std::string> flags_without_args = {"-l", "--list", "-c", "--create"};
+static const std::vector<std::string> kFlagsWithoutArgs = {"-l", "--list", "-c", "--create"};
+static const std::vector<std::string> kFlagsWithOneArg = {"-f", "--file", "-d", "--delete", "-a", "--append"};
 
 class ArgParser {
 private:
@@ -30,7 +31,8 @@ public:
         : argc(argc_)
         , argv(argv_) {}
 
-    bool IsFlagWithoutArgs(std::string& flag);
+    bool IsOneArgFlag(const std::string& flag_name);
+    bool IsFlagWithoutArgs(const std::string& flag);
     void ParseArgs();
 };
 
