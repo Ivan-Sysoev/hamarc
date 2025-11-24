@@ -83,10 +83,12 @@ void ArchiveManager::AppendFile(const std::string& archive_path,
                                const std::string& file_path) {
     std::fstream archive(archive_path, std::ios::in
                                      | std::ios::out
-                                     | std::ios::binary
-                                     | std::ios::app);
+                                     | std::ios::binary);
     ArchiveWriter writer;
     Hamming15 coder;
+    
+    // Переходим в конец файла для добавления
+    archive.seekp(0, std::ios::end);
     
     writer.WriteFile(archive, file_path, coder);
 

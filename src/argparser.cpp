@@ -57,7 +57,7 @@ void ArgParser::ParseArgs() {
                 file_paths.push_back(arg);
             } else {
                 cur_flag.free_args.push_back(arg);
-                bool concat = (cur_flag.name == "-A" || cur_flag.name == "--concatenate") && cur_flag.free_args.size() == 2;
+                bool concat = (cur_flag.name == "A" || cur_flag.name == "concatenate") && cur_flag.free_args.size() == 2;
                 if (concat || IsOneArgFlag(cur_flag.name)) {
                     flags.push_back(cur_flag);
                     cur_flag.name.clear();
