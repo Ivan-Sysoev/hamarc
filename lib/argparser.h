@@ -3,7 +3,7 @@
 #include <cstdbool>
 
 namespace nargparse {
-const size_t kMaxArgLen = 256;
+inline const size_t kMaxArgLen = 256;
 
 enum class ArgNargs {
     kRequired,
