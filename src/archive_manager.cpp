@@ -61,17 +61,11 @@ std::vector<std::string> ArchiveManager::ListFiles(const std::string& archive_na
     return filenames;
 }
 
-static uint32_t GetFileCount(std::fstream& archive) {
+static void IncreaseFileCount(std::fstream& archive, int count) {
     uint32_t file_count;
 
     archive.seekg(4, std::ios::beg);
     archive.read(reinterpret_cast<char*>(&file_count), sizeof(file_count));
-
-    return file_count;
-}
-
-static void IncreaseFileCount(std::fstream& archive, int count) {
-    uint32_t file_count = GetFileCount(archive);
     
     if (file_count + count < 0) {
         throw std::runtime_error("Too many files to extract");
@@ -168,19 +162,41 @@ void ArchiveManager::DeleteFile(const std::string& archive_name,
 void ArchiveManager::ConcatenateArchives(const std::string& archive1_name,
                                          const std::string& archive2_name,
                                          const std::string& output_name) {
-    std::fstream archive1(archive1_name, std::ios::in
-                                       | std::ios::out
-                                       | std::ios::app
-                                       | std::ios::binary);
-    std::fstream archive2(archive2_name, std::ios::in | std::ios::binary);
+    std::ifstream archive1(archive1_name, std::ios::binary);
+    std::ifstream archive2(archive2_name, std::ios::binary);
 
-    std::streamoff offset = 4 + sizeof(uint32_t);
-    archive2.seekg(offset, std::ios::beg);
+    if (!archive1.is_open() || !archive2.is_open()) {
+        throw std::runtime_error("Cannot open archive files for concatenation");
+    }
 
-    archive1 << archive2.rdbuf();
+    std::ofstream merged(output_name, std::ios::binary);
+    if (!merged.is_open()) {
+        throw std::runtime_error("Cannot create merged archive file");
+    }
+
+    char magic[4];
+    archive1.read(magic, 4);
+    merged.write(magic, 4);
+
+    uint32_t file_count1;
+    archive1.read(reinterpret_cast<char*>(&file_count1), sizeof(file_count1));
+
+    uint32_t file_count2;
+    archive2.read(reinterpret_cast<char*>(&file_count2), sizeof(file_count2));
     
-    uint32_t file_count2 = GetFileCount(archive2);
-    IncreaseFileCount(archive1, file_count2);
+    uint32_t total_count = file_count1 + file_count2;
+    merged.write(reinterpret_cast<const char*>(&total_count), sizeof(total_count));
 
-    std::filesystem::rename(archive1_name, output_name);
+
+    archive1.seekg(4 + sizeof(uint32_t), std::ios::beg);
+    merged << archive1.rdbuf();
+
+    archive2.seekg(4 + sizeof(uint32_t), std::ios::beg);
+    merged << archive2.rdbuf();
+
+    archive1.close();
+    archive2.close();
+    merged.close();
+
+    std::cout << "Archives merged into: " << output_name << std::endl;
 }
