@@ -63,14 +63,26 @@ struct Flag {
 
 static const std::vector<std::string> flags_without_args = {"-l", "--list", "-c", "--create"};
 
-static bool IsFlagWithoutArgs(std::string& flag) {
-    for (std::string f : flags_without_args) {
-        if (f == flag) return true;
+struct BoolFlags {
+    bool list = false;
+    bool create = false;
+};
+
+static bool IsFlagWithoutArgs(std::string& flag, BoolFlags& bool_flags) {
+    for (int i = 0; i < 4; i++) {
+        if (flags_without_args[i] == flag) {
+            if (i <= 1) {
+                bool_flags.list = true;
+            } else {
+                bool_flags.create = true;
+            }
+            return true;
+        }
     }
     return false;
 }
 
-static void ParseArgs(int argc, char** argv, std::vector<Flag>& flags, std::vector<std::string>& file_paths, std::vector<std::string>& bool_flags) {
+static void ParseArgs(int argc, char** argv, std::vector<Flag>& flags, std::vector<std::string>& file_paths, BoolFlags& bool_flags) {
     Flag cur_flag;
     
     for (int i = 1; i < argc; i++) {
@@ -82,10 +94,7 @@ static void ParseArgs(int argc, char** argv, std::vector<Flag>& flags, std::vect
                 cur_flag.name.clear();
             }
 
-            if (IsFlagWithoutArgs(arg)) {
-                bool_flags.push_back(arg);
-                continue;
-            }
+            if (IsFlagWithoutArgs(arg, bool_flags)) continue;
 
             if (arg[1] != '-') {
                 cur_flag.name = arg.substr(1);
@@ -94,8 +103,8 @@ static void ParseArgs(int argc, char** argv, std::vector<Flag>& flags, std::vect
                 if (pos == std::string::npos) {
                     cur_flag.name = arg.substr(2);
                 } else {
-                    cur_flag.name = arg.substr(2, pos);
-                    cur_flag.free_args[0] = arg.substr(pos + 1);
+                    cur_flag.name = arg.substr(2, pos-2);
+                    cur_flag.free_args.push_back(arg.substr(pos + 1));
                     
                     flags.push_back(cur_flag);
                     cur_flag.name.clear();
@@ -110,6 +119,10 @@ static void ParseArgs(int argc, char** argv, std::vector<Flag>& flags, std::vect
             }
         }
     }
+
+    if (!cur_flag.name.empty()) {
+        flags.push_back(cur_flag);
+    }
 }
 
 int main(int argc, char** argv) {
@@ -120,7 +133,7 @@ int main(int argc, char** argv) {
 
     std::vector<Flag> flags;
     std::vector<std::string> file_paths;
-    std::vector<std::string> bool_flags;
+    BoolFlags bool_flags;
 
     ParseArgs(argc, argv, flags, file_paths, bool_flags);
 
@@ -134,6 +147,14 @@ int main(int argc, char** argv) {
     std::cout << "File paths: \n";
     for (std::string file : file_paths) {
         std::cout << file << '\n';
+    }
+
+    if (bool_flags.create) {
+        std::cout << "Create flag!" << '\n';
+    } 
+    
+    if (bool_flags.list) {
+        std::cout << "List flag!" << '\n';
     }
 
     // try {
