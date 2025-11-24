@@ -15,21 +15,27 @@
 static bool FileInfo(std::ifstream& in, std::vector<std::string>& filenames) {
     uint16_t name_length;
     in.read(reinterpret_cast<char*>(&name_length), sizeof(name_length));
-    if (in.gcount() != sizeof(name_length)) return 1;
+    if (in.gcount() != sizeof(name_length)) return false;
     
     std::string filename(name_length, '\0');
     in.read(filename.data(), name_length);
-    if (in.gcount() != name_length) return 1;
+    if (in.gcount() != name_length) return false;
+    
+    uint64_t original_size;
+    in.read(reinterpret_cast<char*>(&original_size), sizeof(original_size));
+    if (in.gcount() != sizeof(original_size)) return false;
     
     uint64_t encoded_size;
     in.read(reinterpret_cast<char*>(&encoded_size), sizeof(encoded_size));
-    if (in.gcount() != sizeof(encoded_size)) return 1;
+    if (in.gcount() != sizeof(encoded_size)) return false;
 
     // Пропускаем данные самого файла
-    in.seekg(encoded_size, std::ios::cur);
+    std::vector<char> buffer(encoded_size);
+    in.read(buffer.data(), encoded_size);
+    if (in.gcount() != static_cast<int>(encoded_size)) return false;
     
     filenames.push_back(filename);
-    return 0;
+    return true;
 }
 
 std::vector<std::string> ArchiveManager::ListFiles(const std::string& archive_name) {

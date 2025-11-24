@@ -68,6 +68,11 @@ bool ArchiveReader::ReadFile(std::ifstream& file) {
     file.read(reinterpret_cast<char*>(data.data()), encoded_size);
     if (file.gcount() != static_cast<int>(encoded_size)) return 1;
 
+    this->filename = filename;
+    this->original_size = original_size;
+    this->encoded_size = encoded_size;
+    this->data = data;
+
     return 0;
 }
 
