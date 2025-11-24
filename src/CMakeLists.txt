@@ -1,4 +1,5 @@
 add_library(hamarc_lib
+    argparser.cpp
     archive_manager.cpp
     archive_reader.cpp
     archive_writer.cpp

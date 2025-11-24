@@ -2,6 +2,7 @@
 #include <vector>
 #include <string>
 
+#include "argparser.h"
 #include "archive_manager.h"
 #include "archive_writer.h"
 #include "bit_writer.h"
@@ -10,15 +11,6 @@
 #include "hamming15.hpp"
 
 const size_t kMaxPathLength = 1024;
-
-// struct Flags {
-//     bool get_list = false;
-//     bool create_archive = false;
-//     bool extract = false;
-//     bool append = false;
-//     bool delete_flag = false;
-//     bool concatenate = false;
-// };
 
 struct Args {
     char archive_name[128];
@@ -56,74 +48,6 @@ struct Args {
 //         HandleConcatenateArchive(parser, args, argc, argv);
 //     }
 // }
-struct Flag {
-    std::string name;
-    std::vector<std::string> free_args;
-};
-
-static const std::vector<std::string> flags_without_args = {"-l", "--list", "-c", "--create"};
-
-struct BoolFlags {
-    bool list = false;
-    bool create = false;
-};
-
-static bool IsFlagWithoutArgs(std::string& flag, BoolFlags& bool_flags) {
-    for (int i = 0; i < 4; i++) {
-        if (flags_without_args[i] == flag) {
-            if (i <= 1) {
-                bool_flags.list = true;
-            } else {
-                bool_flags.create = true;
-            }
-            return true;
-        }
-    }
-    return false;
-}
-
-static void ParseArgs(int argc, char** argv, std::vector<Flag>& flags, std::vector<std::string>& file_paths, BoolFlags& bool_flags) {
-    Flag cur_flag;
-    
-    for (int i = 1; i < argc; i++) {
-        std::string arg = argv[i];
-        if (arg[0] == '-') {
-            if (!cur_flag.name.empty()) {
-                flags.push_back(cur_flag);
-                cur_flag.free_args.clear();
-                cur_flag.name.clear();
-            }
-
-            if (IsFlagWithoutArgs(arg, bool_flags)) continue;
-
-            if (arg[1] != '-') {
-                cur_flag.name = arg.substr(1);
-            } else {
-                size_t pos = arg.find('=');
-                if (pos == std::string::npos) {
-                    cur_flag.name = arg.substr(2);
-                } else {
-                    cur_flag.name = arg.substr(2, pos-2);
-                    cur_flag.free_args.push_back(arg.substr(pos + 1));
-                    
-                    flags.push_back(cur_flag);
-                    cur_flag.name.clear();
-                    cur_flag.free_args.clear();
-                }
-            }
-        } else {
-            if (cur_flag.name.empty()) {
-                file_paths.push_back(arg);
-            } else {
-                cur_flag.free_args.push_back(arg);
-            }
-        }
-    }
-
-    if (!cur_flag.name.empty()) {
-        flags.push_back(cur_flag);
-    }
-}
 
 int main(int argc, char** argv) {
     if (argc < 2) {
@@ -131,13 +55,16 @@ int main(int argc, char** argv) {
         return 1;
     }
 
-    std::vector<Flag> flags;
-    std::vector<std::string> file_paths;
-    BoolFlags bool_flags;
+    ArgParser parser(argc, argv);
 
-    ParseArgs(argc, argv, flags, file_paths, bool_flags);
+    // std::vector<ArgParser::Flag> flags;
+    // std::vector<std::string> file_paths;
+    // ArgParser::BoolFlags bool_flags;
 
-    for (Flag a : flags) {
+    parser.ParseArgs();
+    
+
+    for (ArgParser::Flag a : parser.flags) {
         std::cout << "Flag <" << a.name << ">:\n";
         for (std::string b : a.free_args) {
             std::cout << b << '\n';
@@ -145,15 +72,15 @@ int main(int argc, char** argv) {
     }
 
     std::cout << "File paths: \n";
-    for (std::string file : file_paths) {
+    for (std::string file : parser.file_paths) {
         std::cout << file << '\n';
     }
 
-    if (bool_flags.create) {
+    if (parser.bool_flags.create) {
         std::cout << "Create flag!" << '\n';
     } 
     
-    if (bool_flags.list) {
+    if (parser.bool_flags.list) {
         std::cout << "List flag!" << '\n';
     }
 
