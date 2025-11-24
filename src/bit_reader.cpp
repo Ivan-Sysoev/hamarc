@@ -3,11 +3,11 @@
 #include <cstdint>
 
 bool BitReader::ReadBit(bool& bit) {
-    if (byte_pos >= data.size()) return false;
+    if (byte_pos >= size) return false;
 
     bit = (data[byte_pos] >> bit_pos) & 1u;
-
     bit_pos--;
+    
     if (bit_pos < 0) {
         bit_pos = 7;
         byte_pos++;
