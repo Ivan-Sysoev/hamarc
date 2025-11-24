@@ -6,6 +6,7 @@
 #include <vector>
 #include <iostream>
 #include <stdexcept>
+#include <cstring>
 
 const int kBufferSize = 1024;
 
