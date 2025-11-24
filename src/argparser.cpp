@@ -50,6 +50,11 @@ void ArgParser::ParseArgs() {
                 file_paths.push_back(arg);
             } else {
                 cur_flag.free_args.push_back(arg);
+                if (cur_flag.name == "f" || cur_flag.name == "file") {
+                    flags.push_back(cur_flag);
+                    cur_flag.name.clear();
+                    cur_flag.free_args.clear();
+                }
             }
         }
     }

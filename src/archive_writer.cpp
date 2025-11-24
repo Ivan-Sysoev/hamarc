@@ -77,8 +77,9 @@ void ArchiveWriter::WriteArchive(const std::string& archive_name,
                                  const std::vector<std::string>& file_paths) {
     Hamming15 coder;
 
-    std::fstream out(archive_name, std::ios::out | std::ios::binary);
-    if (!out.is_open()) throw std::runtime_error("Cannot create archive: " + archive_name);
+    std::string archive_path = archive_name + ".haf";
+    std::fstream out(archive_path, std::ios::out | std::ios::binary);
+    if (!out.is_open()) throw std::runtime_error("Cannot create archive: " + archive_path);
 
     // Магическая сигнатура
     out.write("HAF1", 4);

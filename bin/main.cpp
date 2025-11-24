@@ -56,33 +56,52 @@ int main(int argc, char** argv) {
     }
 
     ArgParser parser(argc, argv);
-
-    // std::vector<ArgParser::Flag> flags;
-    // std::vector<std::string> file_paths;
-    // ArgParser::BoolFlags bool_flags;
-
     parser.ParseArgs();
-    
 
+    ArchiveManager manager;
+    ArchiveWriter writer;
+
+    std::string archive_name;
     for (ArgParser::Flag a : parser.flags) {
-        std::cout << "Flag <" << a.name << ">:\n";
-        for (std::string b : a.free_args) {
-            std::cout << b << '\n';
+        if (a.name == "file" || a.name == "f") {
+            archive_name = a.free_args[0];
+            break;   
         }
     }
 
-    std::cout << "File paths: \n";
-    for (std::string file : parser.file_paths) {
-        std::cout << file << '\n';
+    if (parser.bool_flags.create) {
+        if (parser.file_paths.empty()) {
+            throw std::runtime_error("Provide files to create archive");
+        }
+
+        if (archive_name.empty()) {
+            throw std::runtime_error("Provide archive path");
+        }
+        
+        writer.WriteArchive(archive_name, parser.file_paths);
+        std::cout << "Created archive: " << archive_name << "\nWith files: \n";
+        for (std::string b : parser.file_paths) std::cout << b << '\n';
     }
 
-    if (parser.bool_flags.create) {
-        std::cout << "Create flag!" << '\n';
-    } 
+    // for (ArgParser::Flag a : parser.flags) {
+    //     std::cout << "Flag <" << a.name << ">:\n";
+    //     for (std::string b : a.free_args) {
+    //         std::cout << b << '\n';
+    //     }
+    // }
+
+    // std::cout << "File paths: \n";
+    // for (std::string file : parser.file_paths) {
+    //     std::cout << file << '\n';
+    // }
+
+    // if (parser.bool_flags.create) {
+    //     std::cout << "Create flag!" << '\n';
+    // } 
     
-    if (parser.bool_flags.list) {
-        std::cout << "List flag!" << '\n';
-    }
+    // if (parser.bool_flags.list) {
+    //     std::cout << "List flag!" << '\n';
+    // }
 
     // try {
     //     CallFunctions(parser, flags, args);
