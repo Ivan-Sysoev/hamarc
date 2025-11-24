@@ -4,7 +4,6 @@
 #include <cstring>
 #include <cctype>
 #include <cstdio>
-#include <vector>
 
 namespace nargparse {
 
@@ -454,14 +453,11 @@ bool Parse(ArgumentParser& parser, int argc, const char** argv) {
 
             } else {
                 if (value == nullptr) {
-                    int k = 1;
-                    std::vector<const char*> values;
-                    while (i + k < argc) {
-                        values.push_back(argv[++i]);
-                        k++;
+                    if (i + 1 < argc) {
+                        value = argv[++i];
+                    } else {
+                        return false;
                     }
-
-                    if (k == 1) return false;
                 }
                 
                 if (item->was_set && item->nargs != ArgNargs::kZeroOrMore && item->nargs != ArgNargs::kOneOrMore) {
