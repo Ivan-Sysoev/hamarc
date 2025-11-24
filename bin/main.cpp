@@ -12,43 +12,6 @@
 
 const size_t kMaxPathLength = 1024;
 
-struct Args {
-    char archive_name[128];
-    char delete_file[128];
-    char positional_arg[128];
-    char concat_archive[128];
-};
-
-// void CallFunctions(nargparse::ArgumentParser& parser, Flags& flags, Args& args, int argc, const char** argv) {
-//     if (std::strlen(args.archive_name) == 0) {
-//         throw std::runtime_error("Provide archive name / path");
-//     }
-
-//     if (flags.create_archive) {
-//         HandleCreateArchive(parser, args);
-//     }
-
-//     if (flags.get_list) {
-//         HandleListArchive(args);
-//     }
-
-//     if (flags.extract) {
-//         HandleExtractArchive(parser, args);
-//     }
-
-//     if (flags.append) {
-//         HandleAppendArchive(parser, args);
-//     }
-
-//     if (flags.delete_flag) {
-//         HandleDeleteArchive(parser, args);
-//     }
-
-//     if (flags.concatenate) {
-//         HandleConcatenateArchive(parser, args, argc, argv);
-//     }
-// }
-
 int main(int argc, char** argv) {
     if (argc < 2) {
         std::cerr << "Provide arguments" << std::endl;
@@ -81,6 +44,17 @@ int main(int argc, char** argv) {
         writer.WriteArchive(archive_name, parser.file_paths);
         std::cout << "Created archive: " << archive_name << "\nWith files: \n";
         for (std::string b : parser.file_paths) std::cout << b << '\n';
+    }
+
+    if (parser.bool_flags.list) {
+        if (archive_name.empty()) {
+            throw std::runtime_error("Provide archive path");
+        }
+
+        std::vector<std::string> filenames = manager.ListFiles(archive_name);
+        
+        std::cout << "List of files in archive \"" << archive_name << "\":\n";
+        for (std::string filename : filenames) std::cout << filename << '\n';
     }
 
     // for (ArgParser::Flag a : parser.flags) {

@@ -93,5 +93,4 @@ void ArchiveWriter::WriteArchive(const std::string& archive_name,
     }
 
     out.close();
-    std::cout << "Archive created: " << archive_name << std::endl;
 }
